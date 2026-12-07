@@ -2,6 +2,7 @@
 namespace HTL\Lecof\_Private;
 
 use namespace HTL\LecofInterfaces;
+use function HTL\Pragma\pragma;
 use function vsprintf;
 
 final class UnreachableFilter implements LecofInterfaces\Filter<nothing> {
@@ -14,7 +15,9 @@ final class UnreachableFilter implements LecofInterfaces\Filter<nothing> {
     LecofInterfaces\RequestInfo $_request_info,
     int $_index,
   )[self::CTX]: nothing {
-    throw
-      new InvariantException(vsprintf($this->format, $this->args) as string);
+    // The format and argument list are only available at runtime.
+    pragma('PhaLinters', 'fixme:disallowed_function_type_or_constant');
+    $message = vsprintf($this->format, $this->args) as string;
+    throw new InvariantException($message);
   }
 }
